@@ -58,7 +58,7 @@ capabilities: [sprint-retrospective, strangler-fig-evaluation, role-knowledge-sy
 
 #### 角色能力同步检查清单（飞轮核心）
 
-每个 Sprint 回顾结束后必须检查（借鉴 loop-enginerring Optimizer 飞轮）：
+每个 Sprint 回顾结束后必须检查（借鉴 案例/roles Optimizer 飞轮）：
 
 | 检查项 | 目标角色 | 问题 |
 |---|---|---|

@@ -1,6 +1,8 @@
 ---
 name: init-dev-agents
-description: Use when initializing a new project or bootstrapping development workflow - generates AGENTS.md, defines skill dependencies, sets up requirement collection process
+description: >-
+  Docs-only project bootstrap on /init-dev-agents—generates AGENTS.md, skill dependencies, requirement
+  collection. Not multi-agent (/init-multi-agents or /init-dev-multi-agents). Not loop scheduling (init-loop).
 ---
 
 # Init Agents — 项目开发流程初始化
@@ -13,14 +15,14 @@ description: Use when initializing a new project or bootstrapping development wo
 
 ## When to Use
 
-- 新项目首次创建 AGENTS.md
-- 已有项目接入智能体协作
-- `/init` 命令触发
+- 新项目首次创建 AGENTS.md（**仅流程文档**，不多 Agent 集群）
+- 已有项目接入智能体协作文档
+- **`/init-dev-agents`** 命令触发（多 Agent 请用 `/init-multi-agents` 或 `/init-dev-multi-agents`，勿与本命令混用）
 - 开发流程需要重新定义或重大调整
 
 ## Boot Agents 流程
 
-收到 `/init` 或"初始化开发流程"指令后，执行以下步骤：
+收到 `/init-dev-agents` 或"初始化开发流程"指令后，执行以下步骤：
 
 ### Step 1: 扫描项目
 

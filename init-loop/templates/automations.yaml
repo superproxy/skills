@@ -1,0 +1,41 @@
+# Loop 调度真相源 · 各平台共用同一 execution_prompt
+# 由 init-loop 初始化生成；已存在则不覆盖，只 diff 补缺。
+# 完整落地样例见仓库 案例/loop/
+# 改间隔 / 启停 → schedule；改每 tick 做什么 → execution_prompt；改多角色步骤 → workflow yaml（init-roles）
+
+version: 1
+
+automations:
+  - id: loop-main
+    name: "Loop · 主循环"
+    schedule:
+      # 例：每小时；按项目改 INTERVAL 或换 FREQ
+      rrule: "FREQ=HOURLY;INTERVAL=1"
+      status: ACTIVE
+    platform:
+      match_name: "Loop · 主循环"
+
+    # 平台 /shell 薄引导可只发这一句；agent 醒来后再读本文件 execution_prompt
+    bootstrap_prompt: |
+      执行一轮 Loop（见本文件 execution_prompt）。
+
+    # 每 tick 唯一正文：按项目形态二选一（或合并），勿在此粘贴整份 workflow 步骤表
+    execution_prompt: |
+      在仓库根目录执行本轮 Loop：
+      1. 若存在 LOOP.md / STATE.md：按 init-loop § Tick 读编排与状态。
+      2. 若存在 debate-workflow.yaml（或 agents|/.agents 下同名）：加载 init-roles，按 RULES.md 跑一整轮；勿在 tick 内嵌步骤表。
+      3. 写回 STATE / run log / 项目约定产出目录；简短确认本轮结果与下一唤起来源。
+
+    platforms:
+      # 平台原生 Automation（若有）：rrule + 薄引导指向本文件
+      cursor:
+        trigger: "用户配置 /loop <间隔>（Read ~/.cursor/skills-cursor/loop/SKILL.md）或 Cursor Automations cron"
+        human_sync:
+          example: "/loop 3600m，每 tick 发送 bootstrap_prompt 等价消息"
+        agent_on_wake:
+          - "Read 本文件 → execution_prompt"
+          - "按 execution_prompt 执行（运维 pattern 或 init-roles）"
+
+    mutex: "同一目的只启用一条调度链（平台 Automation 与 Cursor /loop / shell 哨兵勿双开）"
+
+out_of_scope: []

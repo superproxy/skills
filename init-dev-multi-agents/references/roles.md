@@ -2,15 +2,15 @@
 
 > 本文件为 SKILL.md Step 3 引用。Claude 在生成项目 `agents/roles/*.md` 时读取本文件，按规范产出角色文件。
 >
-> **与 patterns 的关系**：角色定义的权威来源是 `patterns/dual-phase-engineering/agents/roles/{role}.md`。本文件不重复角色内容，只提供**生成规范** + **skill 独有字段**（输入输出契约、Scrum 映射、devops 自审视清单、retro-optimizer 飞轮检查清单）。
+> **与 patterns 的关系**：角色定义的权威来源是 `案例/dual-phase/agents/roles/{role}.md`。本文件不重复角色内容，只提供**生成规范** + **skill 独有字段**（输入输出契约、Scrum 映射、devops 自审视清单、retro-optimizer 飞轮检查清单）。
 
 ## 角色文件来源策略
 
 生成 `agents/roles/{role}.md` 时：
 
-1. **启用 dual-phase-dev**：直接引用 `patterns/dual-phase-engineering/agents/roles/{role}.md`（symlink 或复制），并按下方"附加字段"补充输入输出契约
+1. **启用 dual-phase-dev**：直接引用 `案例/dual-phase/agents/roles/{role}.md`（symlink 或复制），并按下方"附加字段"补充输入输出契约
 2. **未启用 dual-phase-dev**（默认）：从 patterns 角色文件复制六段结构内容，裁剪 dual-phase-dev 专属的工作流节点引用，保留通用角色定义
-3. **新角色动态创建**：按下方"六段结构规范"从零生成，使用 `patterns/dual-phase-engineering/agents/roles/_template.md` 作为骨架
+3. **新角色动态创建**：按下方"六段结构规范"从零生成，使用 `案例/dual-phase/agents/roles/_template.md` 作为骨架
 
 ## 六段结构规范（每个角色文件必须包含）
 
@@ -32,12 +32,12 @@
 
 | 角色 | 隐喻 | Scrum 角色 | 权威来源（patterns） |
 |---|---|---|---|
-| architect | 总经理（谨慎经营） | Product Owner 兼任 | `patterns/dual-phase-engineering/agents/roles/architect.md` |
-| orchestrator | 大将军参谋部 | Scrum Master | `patterns/dual-phase-engineering/agents/roles/orchestrator.md` |
-| executor | 大将军先锋营 | Development Team | `patterns/dual-phase-engineering/agents/roles/executor.md` |
-| reviewer | 大将军监军 | Development Team | `patterns/dual-phase-engineering/agents/roles/reviewer.md` |
-| devops | 大将军后勤辎重 | Development Team | `patterns/dual-phase-engineering/agents/roles/devops.md` |
-| retro-optimizer | 大将军军师史官 | Development Team（回顾牵头） | `patterns/dual-phase-engineering/agents/roles/retro-optimizer.md` |
+| architect | 总经理（谨慎经营） | Product Owner 兼任 | `案例/dual-phase/agents/roles/architect.md` |
+| orchestrator | 大将军参谋部 | Scrum Master | `案例/dual-phase/agents/roles/orchestrator.md` |
+| executor | 大将军先锋营 | Development Team | `案例/dual-phase/agents/roles/executor.md` |
+| reviewer | 大将军监军 | Development Team | `案例/dual-phase/agents/roles/reviewer.md` |
+| devops | 大将军后勤辎重 | Development Team | `案例/dual-phase/agents/roles/devops.md` |
+| retro-optimizer | 大将军军师史官 | Development Team（回顾牵头） | `案例/dual-phase/agents/roles/retro-optimizer.md` |
 
 ## capabilities 对齐表（生成时必须一致）
 
@@ -52,7 +52,7 @@
 
 ## 附加字段（skill 独有，补充到角色文件末尾）
 
-以下内容不重复 patterns，是 init-dev-harness-agents 生成的项目 Harness 角色文件必须额外包含的字段：
+以下内容不重复 patterns，是 init-dev-multi-agents 生成的项目角色文件必须额外包含的字段：
 
 ### 角色输入输出契约（architect/orchestrator 自决定义，不问用户）
 
@@ -81,7 +81,7 @@ DevOps 在每个 Sprint 末主动评估，不等 orchestrator 指令：
 
 ### Retro-Optimizer 角色能力同步检查清单（飞轮核心）
 
-每个 Sprint 回顾结束后必须检查（借鉴 `patterns/loop-enginerring` Optimizer 飞轮）：
+每个 Sprint 回顾结束后必须检查（借鉴 `案例/roles` Optimizer 飞轮）：
 
 | 检查项 | 目标角色 | 问题 |
 |---|---|---|
@@ -101,7 +101,7 @@ DevOps 在每个 Sprint 末主动评估，不等 orchestrator 指令：
 
 ## 生成注意事项
 
-- 角色文件生成后，capabilities 必须与 `harness.yaml` 中 `agents[].capabilities` 严格一致（自洽性检查项）
+- 角色文件生成后，capabilities 必须与 `AGENTS.md` 角色表一致（自洽性检查项）
 - 专属技能清单中的 skill 标注"假设已安装"，不重复发明已有 skill 覆盖的步骤
 - `{{main_flow}}` 与 `{{tech_stack}}` 变量由 workflow inputs 传入，角色文件中据此适配决策
 - 未启用 dual-phase-dev 时，裁剪角色文件中对 `wf_*` / `sprint_*` 节点的引用，保留通用角色定义

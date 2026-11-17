@@ -1,25 +1,25 @@
 ---
-name: init-dev-harness-agents
+name: init-dev-multi-agents
 description: >-
-  Initializes code-dev multi-agent Harness (architect/orchestrator/executor/reviewer/devops/retro-optimizer),
+  Initializes code-dev multi-agent collaboration (architect/orchestrator/executor/reviewer/devops/retro-optimizer),
   workflows (standard-dev/architecture-first/code-review/prd-to-code/debug-flow/devops-ops/dual-phase-dev),
   triage-routing, FAQ, best-practices, progress-tracking, experience-summary, collaboration-sync, and evolution
   (small-step + big-cycle). Features role-specific responsibilities, retro-optimizer knowledge-base flywheel,
-  and devops start-script self-review. Invoke on `/init-dev` or when setting up code-development agent collaboration.
+  and devops start-script self-review. Invoke on `/init-dev-multi-agents` or when setting up code-development agent collaboration.
 ---
 
-# Init Dev Harness Agents — 代码开发多 Agent 协作框架初始化
+# Init Dev Multi Agents — 代码开发多 Agent 协作框架初始化
 
 ## Overview
 
-为代码开发项目搭建 AI Agent 协作框架（Harness Engineering），定义开发专用 Agent 角色、工作流、通信协议、治理规则，以及**协同进度跟踪、经验总结、工作状态可视化**等工程化管理基础设施。
+为代码开发项目搭建 AI Agent 协作框架（Multi-Agent），定义开发专用 Agent 角色、工作流、通信协议、治理规则，以及**协同进度跟踪、经验总结、工作状态可视化**等工程化管理基础设施。
 
-**核心理念：软件是工程，不是代码**。Harness 不是单节点的文档集合，而是一个有机的协同系统——角色之间通过标准化的交接、同步、跟踪机制形成闭环，确保工作状态透明、经验可追溯、进度可量化。
+**核心理念：软件是工程，不是代码**。多 Agent 协作不是单节点的文档集合，而是一个有机的协同系统——角色之间通过标准化的交接、同步、跟踪机制形成闭环，确保工作状态透明、经验可追溯、进度可量化。
 
 **核心定位**：
-- **本 Skill（Harness）= 定义角色 + 工作流程 + 协同机制**：每个工作流由若干"工作节点"组成，规定角色在什么阶段做什么、何时交接、如何同步状态
+- **本 Skill** = 定义角色 + 工作流程 + 协同机制**：每个工作流由若干"工作节点"组成，规定角色在什么阶段做什么、何时交接、如何同步状态
 - **其他 Skills = 具体工作步骤**：角色在执行某个工作节点时，优先调用已有 skill 完成具体操作（怎么做）
-- **关系**：Harness 是"骨架"（角色 + 流程 + 节点 + 协同），Skills 是"肌肉"（每个节点上的具体执行步骤）
+- **关系**：多 Agent 配置是"骨架"（角色 + 流程 + 节点 + 协同），Skills 是"肌肉"（每个节点上的具体执行步骤）
 
 **知识透明原则**：用户作为决策者需要理解框架的设计理念、方法论与运作机制，才能有效操控并判断决策对错——本 skill 不做黑盒。决策点、方法论基础、角色协作逻辑、决策可错性判断依据全部对用户可见。下面的人（角色）做好自测，上面的人（architect/orchestrator）做好规划和监督。大决策用户明确（少而精），小决策角色自决（多而快）。
 
@@ -32,8 +32,8 @@ description: >-
 ## When to Use
 
 - 新代码项目需要多 Agent 开发协作框架
-- 已有代码项目接入 Harness Engineering（开发模式）
-- `/init-dev` 命令触发
+- 已有代码项目接入 Multi-Agent（开发模式）
+- `/init-dev-multi-agents` 命令触发
 - 需要定义开发 Agent 角色分工与协作流程
 
 ## 用户决策点（大决策，少而精）
@@ -65,9 +65,9 @@ description: >-
 
 ## 触发命令
 
-- `/init-dev` — 初始化 Harness（扫描项目 → 大决策清单 → 生成全套配置 → 自洽性检查 → 自动 commit）
-- `/harness-evolve` — 手动触发大周期沉淀（深度回顾，升级角色定义与工作流）
-- `/harness-evolve dogfooding` — 启动 dogfooding（用项目 harness 反向优化本 skill）
+- `/init-dev-multi-agents` — 初始化多 Agent 协作（扫描项目 → 大决策清单 → 生成全套配置 → 自洽性检查 → 自动 commit）
+- `/agents-evolve` — 手动触发大周期沉淀（深度回顾，升级角色定义与工作流）
+- `/agents-evolve dogfooding` — 启动 dogfooding（用项目多 Agent 配置 反向优化本 skill）
 
 ## 输出产物清单
 
@@ -75,20 +75,19 @@ description: >-
 
 | 产物 | 服务目标 |
 |---|---|
-| `agents/harness.yaml` | 角色与工作流总配置（6 角色 + 6/7 工作流） |
+| `AGENTS.md` | 唯一总入口：项目定位、角色表、工作流表、治理、skill 依赖（无 harness.yaml） |
 | `agents/roles/*.md` (6 个) | 角色人格与武器库（六段结构 + 输入输出契约） |
 | `agents/workflows/*.yaml` (6/7 个) | 多 Agent 协作流程 |
 | `agents/faq/*.md` (6 个) | 负向错误沉淀（避坑） |
 | `agents/best-practices/*.md` (6 个) | 正向经验沉淀（复用） |
 | `agents/sync/` | 协同进度跟踪（progress.yaml + sync-log.md + handoffs/ + experience-summary.md） |
 | `agents/evolution/` | 自我迭代（evolution.yaml + lessons-learned.md + patterns.md + role-changes.md + workflow-changes.md） |
-| `agents/communication.yaml` | Agent 间通信协议 |
-| `AGENTS.md` | Harness 入口文档 |
+| `agents/communication.yaml` | Agent 间通信协议（可选） |
 | `docs/interaction-changes/` | 用户询问与变更归档 |
 
 ## 执行流程
 
-收到 `/init-dev` 指令后，按以下步骤执行：
+收到 `/init-dev-multi-agents` 指令后，按以下步骤执行：
 
 ### Step 1: 扫描项目 + 收集大决策
 
@@ -98,7 +97,7 @@ description: >-
 ├── src/ / app/ / lib/ → 目录结构
 ├── agents/ → 现有 agent 结构（如有）
 ├── .git/ → 是否 git 仓库
-├── existing harness.yaml → 是否已有 Harness 配置
+├── existing AGENTS.md → 是否已有 多 Agent 配置
 └── docs/ → 已有文档
 ```
 
@@ -116,13 +115,13 @@ description: >-
 直接回车采用以上默认值，或指明要修改的项。
 ```
 
-**原则**：默认值优先；只在大决策上问用户；已有 harness.yaml 时跳过此清单走合并增强。
+**原则**：默认值优先；只在大决策上问用户；已有 AGENTS.md 时跳过此清单走合并增强。
 
-### Step 2: 生成 Harness 配置
+### Step 2: 写入 AGENTS.md 角色与工作流索引（初稿）
 
-创建 `agents/harness.yaml`，定义 6 角色 + 6/7 工作流。完整模板见 `references/templates.md` 的「harness.yaml 模板」。
+创建或合并根 `AGENTS.md` 的角色表 + 工作流表（6 角色 + 6/7 工作流）。完整模板见 `references/templates.md`「AGENTS.md 模板」。**Step 6 只补齐**治理 / FAQ / evolution / skill 依赖等段落，不再另起一份入口文件。
 
-**角色清单**（capabilities 与 `patterns/dual-phase-engineering/agents/roles/*.md` 一致）：
+**角色清单**（capabilities 与 `案例/dual-phase/agents/roles/*.md` 一致）：
 
 | 角色 | capabilities |
 |---|---|
@@ -143,7 +142,7 @@ description: >-
 | prd-to-code | clarify → plan → implement → review → verify |
 | debug-flow | triage → diagnose → fix → review |
 | devops-ops | create-scripts → setup-monitoring |
-| dual-phase-dev | 条件启用，引用 `patterns/dual-phase-engineering/agents/dual-phase-workflow.yaml`，ref 找不到时 orchestrator 自动内联 |
+| dual-phase-dev | 条件启用，引用 `案例/dual-phase/agents/dual-phase-workflow.yaml`，ref 找不到时 orchestrator 自动内联 |
 
 ### Step 3: 生成 Agent 角色定义
 
@@ -158,7 +157,7 @@ frontmatter（name + description + emoji + color + capabilities）
 └── 行为准则（硬约束 + 各司其职 + 协作边界）
 ```
 
-6 角色生成规范见 `references/roles.md`（权威来源为 `patterns/dual-phase-engineering/agents/roles/*.md`）。以下为角色隐喻与 Scrum 映射：
+6 角色生成规范见 `references/roles.md`（权威来源为 `案例/dual-phase/agents/roles/*.md`）。以下为角色隐喻与 Scrum 映射：
 
 | 角色 | 隐喻 | 方法论偏向 | Scrum 角色 |
 |---|---|---|---|
@@ -194,9 +193,9 @@ frontmatter（name + description + emoji + color + capabilities）
 
 创建 `agents/faq/` 目录，为每个角色生成 FAQ：architect/orchestrator/executor/reviewer/devops/retro-optimizer 各一份。FAQ 维护原则：每次角色执行中发现的重复错误必须回写。
 
-### Step 6: 生成 Harness AGENTS.md
+### Step 6: 补全 AGENTS.md
 
-按 `references/templates.md` 的「AGENTS.md 模板」生成项目 Harness 入口文档，含项目定位、Agent 架构拓扑、协作流程、治理规则、FAQ/best-practices 入口、自我迭代、协同进度、交互记录、Skill 依赖表。
+在 Step 2 初稿上按模板补齐：架构拓扑说明、治理规则、FAQ/best-practices 入口、自我迭代、协同进度、交互记录、Skill 依赖表。已有段落 diff 合并，不覆盖用户正文。
 
 ### Step 7: 生成通信配置
 
@@ -204,7 +203,7 @@ frontmatter（name + description + emoji + color + capabilities）
 
 ### Step 8: 记录交互变更
 
-记录用户的询问与本次初始化决策，存放于 `docs/interaction-changes/`，在 AGENTS.md 中说明位置。后续每次 Harness 配置调整同步追加。
+记录用户的询问与本次初始化决策，存放于 `docs/interaction-changes/`，在 AGENTS.md 中说明位置。后续每次 多 Agent 配置调整同步追加。
 
 ### Step 9: 生成自我迭代与沉淀机制
 
@@ -220,7 +219,7 @@ frontmatter（name + description + emoji + color + capabilities）
 
 **沉淀目录初始文件**：best-practices/（6 个）+ sync/（progress.yaml + sync-log.md + experience-summary.md + handoffs/ + README.md）+ evolution/（lessons-learned.md + patterns.md + role-changes.md + workflow-changes.md + evolution.yaml）。
 
-**自我迭代触发条件**：小步快跑每次交互必走 / 大周期每 N=10 轮或 `/harness-evolve` / FAQ 同类错误 ≥3 次强制升级角色定义 / 新工作类型无匹配工作流时创建并沉淀。
+**自我迭代触发条件**：小步快跑每次交互必走 / 大周期每 N=10 轮或 `/agents-evolve` / FAQ 同类错误 ≥3 次强制升级角色定义 / 新工作类型无匹配工作流时创建并沉淀。
 
 ### Step 10: 生成协同进度跟踪与经验总结文件
 
@@ -254,9 +253,10 @@ frontmatter（name + description + emoji + color + capabilities）
 ```
 □ 角色数 = 6（architect/orchestrator/executor/reviewer/devops/retro-optimizer）
 □ 工作流数 = 6 或 7（+ dual-phase-dev if enabled）
-□ harness.yaml 中 agents[].capabilities 与 roles/*.md frontmatter capabilities 一致
-□ harness.yaml 中 workflows[].name 与 agents/workflows/{name}.yaml 文件名一致
-□ AGENTS.md 中 Skill 依赖表与各角色专属技能清单一致
+□ AGENTS.md 角色表 capabilities 与 roles/*.md frontmatter 一致
+□ AGENTS.md 工作流表名称与 agents/workflows/{name}.yaml 文件名一致
+□ AGENTS.md Skill 依赖表与各角色专属技能清单一致
+□ 不存在 harness.yaml（若有则已迁入 AGENTS.md 并删除）
 □ faq/ 文件数 = 角色数
 □ best-practices/ 文件数 = 角色数
 □ sync/progress.yaml 中 agent_queues 含 6 角色条目
@@ -264,7 +264,7 @@ frontmatter（name + description + emoji + color + capabilities）
 □ dual-phase-dev.enabled 与 Step 1 大决策一致
 ```
 
-**提交方式**：自洽性检查全通过 → 自动 git commit（记录到 docs/interaction-changes/）；不通过 → 自动修复后重检，仍不通过才问用户；已有 harness.yaml 走合并增强 → 展示 diff 后自动合并提交。
+**提交方式**：自洽性检查全通过 → 自动 git commit（记录到 docs/interaction-changes/）；不通过 → 自动修复后重检，仍不通过才问用户；已有 AGENTS.md 走合并增强 → 展示 diff 后自动合并提交。
 
 ## 工作路由机制
 
@@ -285,16 +285,16 @@ orchestrator 收到工作后，执行 triage-route 流程：
 
 ## 自我迭代与沉淀机制
 
-Harness 必须随执行持续演进。采用**双节奏机制**：
+多 Agent 协作必须随执行持续演进。采用**双节奏机制**：
 
 | 节奏 | 触发 | 范围 | 改动幅度 | 产出 |
 |---|---|---|---|---|
 | **小步快跑** | 每次用户交互 | 本轮交互问题 | 最小改动 | FAQ 条目、最佳实践条目、节点-skill 微调 |
-| **大周期沉淀** | 每 N 轮（默认 10）或 `/harness-evolve` | 汇总小步快跑期间所有沉淀 | 重量级改动 | 模式固化、角色定义升级、工作流重构 |
+| **大周期沉淀** | 每 N 轮（默认 10）或 `/agents-evolve` | 汇总小步快跑期间所有沉淀 | 重量级改动 | 模式固化、角色定义升级、工作流重构 |
 
 **小步快跑**（每次交互必走，每个角色独立执行）：collect → analyze → sink → iterate。最小改动，不升级角色定义。
 
-**大周期沉淀**（每 N 轮或 `/harness-evolve`，orchestrator 牵头）：collect（汇总沉淀）→ analyze（识别模式与短板）→ sink（提炼到 best-practices/patterns）→ iterate（升级角色定义、新增工作流、重构节点序列）。
+**大周期沉淀**（每 N 轮或 `/agents-evolve`，orchestrator 牵头）：collect（汇总沉淀）→ analyze（识别模式与短板）→ sink（提炼到 best-practices/patterns）→ iterate（升级角色定义、新增工作流、重构节点序列）。
 
 **迭代触发**：
 - 小步快跑级：节点-skill 映射微调、FAQ 条目追加、best-practices 条目追加
@@ -302,7 +302,7 @@ Harness 必须随执行持续演进。采用**双节奏机制**：
 - **FAQ↔best-practices 双向关联**：同类 FAQ 出现 ≥3 次自动触发 best-practice 条目生成（"如何避免此错误"）；best-practice 反向关联 FAQ（"不这样做会出什么错"）
 - **效果度量**：大周期沉淀时量化四维指标（开发周期、代码质量、返工率、知识沉淀量），对比接入前后变化，识别改进方向
 
-**已初始化时的合并增强**：检测到已有配置不覆盖，按策略合并（harness.yaml diff 合并 / roles 追加能力 / workflows 追加或更新 / faq 追加条目 / best-practices 追加条目 / sync 追加条目 / evolution 追加历史）。**合并前必须向用户展示 diff**。
+**已初始化时的合并增强**：检测到已有配置不覆盖，按策略合并（AGENTS.md diff 合并 / roles 追加能力 / workflows 追加或更新 / faq 追加条目 / best-practices 追加条目 / sync 追加条目 / evolution 追加历史）。**合并前必须向用户展示 diff**。
 
 ## 五条方法论映射
 
@@ -318,7 +318,7 @@ Harness 必须随执行持续演进。采用**双节奏机制**：
 
 ### 阶段 1：初始化（一次性，本 skill 覆盖）
 
-`/init-dev` → 扫描项目 → 大决策清单 → 生成全套配置 → 自洽性检查 → 自动 commit。**完成标志**：harness.yaml 存在 + 自洽性检查 10 项全通过 + git commit 成功。
+`/init-dev-multi-agents` → 扫描项目 → 大决策清单 → 生成全套配置 → 自洽性检查 → 自动 commit。**完成标志**：AGENTS.md 存在 + 自洽性检查 10 项全通过 + git commit 成功。
 
 ### 阶段 2：首次使用（初始化后立即）
 
@@ -326,15 +326,15 @@ Harness 必须随执行持续演进。采用**双节奏机制**：
 
 ### 阶段 3：持续演进（每次交互 + 大周期）
 
-小步快跑（每次交互，角色自决）+ 大周期沉淀（每 N=10 轮或 `/harness-evolve`，orchestrator 牵头）。**完成标志**：evolution/ 目录持续追加 + 角色定义持续升级 + 工作流持续扩展。
+小步快跑（每次交互，角色自决）+ 大周期沉淀（每 N=10 轮或 `/agents-evolve`，orchestrator 牵头）。**完成标志**：evolution/ 目录持续追加 + 角色定义持续升级 + 工作流持续扩展。
 
 ### 阶段 4：dogfooding（可选，项目成熟后）
 
-≥3 个大周期沉淀完成后，用户主动发起 `/harness-evolve dogfooding`（大决策）→ 用项目 harness 反向优化本 skill + 反哺 patterns/dual-phase-engineering/ + 固化角色武器库种子条目。
+≥3 个大周期沉淀完成后，用户主动发起 `/agents-evolve dogfooding`（大决策）→ 用项目多 Agent 配置 反向优化本 skill + 反哺 案例/dual-phase/ + 固化角色武器库种子条目。
 
 ## 依赖 Skill 声明
 
-init-dev-harness-agents 本身不依赖其他 skill 执行，但生成的 AGENTS.md 中会声明 Harness 工程所需的 skill 链。orchestrator 根据技术栈自动判断必需/可选，**不问用户**：
+init-dev-multi-agents 本身不依赖其他 skill 执行，但生成的 AGENTS.md 中会声明 多 Agent 工程所需的 skill 链。orchestrator 根据技术栈自动判断必需/可选，**不问用户**：
 
 | Skill | 必需/可选 | 判断依据 |
 |---|---|---|
@@ -357,7 +357,7 @@ init-dev-harness-agents 本身不依赖其他 skill 执行，但生成的 AGENTS
 **Skill 链**：
 
 ```
-Harness 开发: brainstorming → writing-plans → subagent-driven-development → test-driven-development → verification-before-completion
+多 Agent 开发: brainstorming → writing-plans → subagent-driven-development → test-driven-development → verification-before-completion
 多 Agent 协作: orchestrator (triage) → architect / executor / reviewer / devops / retro-optimizer
 架构优先: architect (codebase-design / design-an-interface) → orchestrator (decompose) → executor → reviewer
 代码审查: reviewer (requesting-code-review / review) → executor (receiving-code-review)
@@ -382,7 +382,7 @@ DevOps: devops (setup-pre-commit / git-guardrails-claude-code)
 
 | 文件 | 内容 | 读取时机 |
 |---|---|---|
-| `references/templates.md` | harness.yaml / AGENTS.md / communication.yaml / evolution.yaml / sync 模板 | 生成对应文件时 |
+| `references/templates.md` | AGENTS.md / communication.yaml / evolution.yaml / sync 模板 | 生成对应文件时 |
 | `references/roles.md` | 6 角色生成规范（六段结构 + capabilities 对齐 + 输入输出契约 + devops 自审视清单 + retro-optimizer 飞轮检查清单） | 生成角色文件时 |
 
 ## 核心原则
@@ -395,7 +395,7 @@ DevOps: devops (setup-pre-commit / git-guardrails-claude-code)
 - 每个角色配备 FAQ，避免重复犯错
 - 每个工作节点必须标注"优先调用的 skill"，避免角色自行实现已有步骤
 - **每次用户交互必走自我迭代流程**：collect → analyze → sink → iterate，每个角色都参与实践（非 orchestrator 独占）
-- **已初始化不覆盖，合并增强**：检测到已有 Harness 配置时按合并策略增强，保留已有能力与历史沉淀
+- **已初始化不覆盖，合并增强**：检测到已有 多 Agent 配置时按合并策略增强，保留已有能力与历史沉淀
 - **小步快跑，大周期沉淀**：交互级轻量迭代（小步快跑，每轮做最小改进）+ 周期级深度沉淀（大周期，定期回顾提炼最佳实践与模式）
 - **每个角色积累最佳实践**：每个角色维护自身最佳实践库，区别于 FAQ（错误沉淀），最佳实践是正向经验沉淀
 - **retro-optimizer 飞轮**：每个 Sprint 回顾后执行角色能力同步检查，动态积累各角色武器库（知识库自形成）
@@ -406,16 +406,16 @@ DevOps: devops (setup-pre-commit / git-guardrails-claude-code)
 
 ## 注意事项
 
-- **Harness 与 Skills 分工**：本 skill 只定义角色 + 工作流（工作节点序列），不复制 skill 的具体步骤；角色执行节点时优先调用对应 skill，避免重复发明
-- **角色动态创建**：当 orchestrator triage 后发现无匹配角色的新工作类型时，按 `patterns/dual-phase-engineering/agents/roles/_template.md` 创建新角色文件，初始化武器库骨架，并在工作流中新增对应节点
-- **新角色接入规范**：动态创建新角色时必须产出 3 个文件——角色定义 `agents/roles/{role}.md` + FAQ `agents/faq/{role}.faq.md` + best-practices `agents/best-practices/{role}.best-practices.md`，并在 harness.yaml 中注册；新角色自动继承协同基础设施（progress / sync-log / handoff）
-- **知识库自形成（retro-optimizer 飞轮）**：角色文件的"方法论武器库"段落即知识库载体；初始为种子条目，每个 Sprint 回顾后由 retro-optimizer 执行"角色能力同步检查清单"动态积累（借鉴 `patterns/loop-enginerring` 飞轮机制）
-- **自我迭代是硬性要求**：Harness 必须随执行演进，不能一次性生成后不再维护
+- **多 Agent 配置与 Skills 分工**：本 skill 只定义角色 + 工作流（工作节点序列），不复制 skill 的具体步骤；角色执行节点时优先调用对应 skill，避免重复发明
+- **角色动态创建**：当 orchestrator triage 后发现无匹配角色的新工作类型时，按 `案例/dual-phase/agents/roles/_template.md` 创建新角色文件，初始化武器库骨架，并在工作流中新增对应节点
+- **新角色接入规范**：动态创建新角色时必须产出 3 个文件——角色定义 `agents/roles/{role}.md` + FAQ `agents/faq/{role}.faq.md` + best-practices `agents/best-practices/{role}.best-practices.md`，并在 AGENTS.md 中注册；新角色自动继承协同基础设施（progress / sync-log / handoff）
+- **知识库自形成（retro-optimizer 飞轮）**：角色文件的"方法论武器库"段落即知识库载体；初始为种子条目，每个 Sprint 回顾后由 retro-optimizer 执行"角色能力同步检查清单"动态积累（借鉴 `案例/roles` 飞轮机制）
+- **自我迭代是硬性要求**：多 Agent 协作必须随执行演进，不能一次性生成后不再维护
 - **双节奏迭代**：小步快跑（每次交互轻量迭代，最小改动）+ 大周期沉淀（每 N 轮深度回顾，重量级改动）；避免小步快跑做重量级改动，也避免大周期遗漏细节
 - **每个角色都参与迭代**：collect/analyze/sink 由每个角色独立完成，非 orchestrator 独占；orchestrator 仅在大周期牵头汇总
 - **每个角色积累最佳实践**：best-practices 是正向经验沉淀，区别于 FAQ（负向错误）；两者并行维护，不能只有 FAQ 没有 best-practices
 - **沉淀先于迭代**：发现问题时先沉淀到 FAQ / best-practices / lessons-learned，达到阈值（≥3 次）再升级到角色定义或工作流变更
-- **已初始化不覆盖，合并增强**：检测到已有 Harness 配置时按合并策略增强，保留已有能力与历史沉淀；合并前必须展示 diff
+- **已初始化不覆盖，合并增强**：检测到已有 多 Agent 配置时按合并策略增强，保留已有能力与历史沉淀；合并前必须展示 diff
 - 角色定义保持单一职责，避免一个角色承担过多能力
 - 架构师角色必须先行于大规模实施，把控应用、模块拆分、接口与类职责
 - DevOps 角色必须产出启停脚本与必要监控，不能只停留在文档
@@ -425,13 +425,13 @@ DevOps: devops (setup-pre-commit / git-guardrails-claude-code)
 - 交互记录必须存放于 `docs/interaction-changes/`，并在 AGENTS.md 中说明位置
 - 沉淀文件按日期 + 序号追加，不覆盖历史；角色与工作流变更同步提交 git
 
-## 与 init-harness-agents 的区别
+## 与 init-multi-agents 的区别
 
-| 维度 | init-harness-agents（通用） | init-dev-harness-agents（开发） |
+| 维度 | init-multi-agents（通用） | init-dev-multi-agents（开发） |
 |------|--------------------------|-------------------------------|
 | 目标 | 通用多 Agent 协作 | 代码开发多 Agent 协作 |
 | 角色 | coordinator / analyst / creator / evaluator | architect / orchestrator / executor / reviewer / devops / retro-optimizer |
 | 适用 | 产品、设计、研究等非代码领域 | 前后端代码开发 |
 | 工作流 | 协作、辩论、调研 | 开发、架构、审查、调试、运维、双阶段融合 |
 | 路由 | 任务分解后分配 | triage-route（先识别工作类型再路由）+ 角色动态创建 |
-| 触发 | `/init` | `/init-dev` |
+| 触发 | `/init-multi-agents` | `/init-dev-multi-agents` |

@@ -58,7 +58,7 @@ retro-optimizer 评估增量类型与归属角色
 - 每个 Sprint 回顾结束后，retro-optimizer 必须执行"角色能力同步检查清单"（见第 8 节）
 - 角色文件末尾的"方法论武器库 · 待积累"段落是同步目标——新增方法论追加到此
 - 同步内容应精炼——只加入可操作的方法论核心，不加入案例细节
-- 借鉴 `patterns/loop-enginerring/agents/roles/optimizer.md` 的入库决策矩阵：方法论增量 + 案例价值双维度评估
+- 借鉴 `案例/roles/roles/optimizer.md` 的入库决策矩阵：方法论增量 + 案例价值双维度评估
 
 ### 迭代记录
 
@@ -121,7 +121,7 @@ iterations/{工作流名称}-{日期}/
 
 ## 8. 角色能力同步检查清单
 
-每个 Sprint 回顾结束后，retro-optimizer 必须检查（借鉴 loop-enginerring 的 Optimizer 飞轮）：
+每个 Sprint 回顾结束后，retro-optimizer 必须检查（借鉴 案例/roles 的 Optimizer 飞轮）：
 
 | 检查项 | 目标角色 | 问题 |
 |---|---|---|

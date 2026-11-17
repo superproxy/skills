@@ -7,34 +7,40 @@
 ```
 skills/
 ├── init-dev-agents/              # 项目开发流程初始化（生成 AGENTS.md）
-├── init-dev-harness-agents/      # 代码开发多 Agent 协作框架初始化
-├── init-harness-agents/          # 通用多 Agent 协作框架初始化
-├── init-loop-agents/             # 多角色工作流执行引擎（Loop Engineering）
+├── init-dev-multi-agents/        # 代码开发多 Agent（AGENTS.md + roles + workflows）
+├── init-multi-agents/            # 通用多 Agent（AGENTS.md + roles + workflows）
+├── init-loop/                    # Loop：生成 automations.yaml、调度、tick 转交
+├── init-roles/                   # 按 workflow yaml 化身角色 + skill 发现
 ├── mastergo-magic-skill/         # MasterGo 设计稿 ⇄ 代码（C2D / D2C）
-├── role-skills/                  # 技能发现与推荐
 ├── task-plan-skill/              # PRD 拆解为任务计划与排期
-└── patterns/                     # 模式范例
-    ├── harness-engineering/      # Harness 模式总览
-    └── loop-enginerring/         # 求真辨伪辩论工作流示例
+└── 案例/                         # 可抄到项目的完整实例
+    ├── roles/                    # Roles 案例（辩论 workflow + 五角色）
+    ├── loop/                     # Loop 自动化案例（automations.yaml）
+    ├── dual-phase/               # 开发多 Agent 双阶段案例
+    └── multi-agent/              # 多 Agent 初始化约定说明
 ```
 
 ## Skill 清单
 
-### 一、初始化类（4 个）
+### 一、初始化类（5 个）
 
 | Skill | 命令 | 用途 | 角色 |
 |---|---|---|---|
-| `init-dev-agents` | `/init` | 为项目生成 `AGENTS.md`，定义开发流程、声明 skill 依赖、建立需求收集机制 | — |
-| `init-harness-agents` | `/init` | 通用多 Agent 协作框架（Harness），适用于产品、设计、研究等非代码领域 | coordinator / analyst / creator / evaluator |
-| `init-dev-harness-agents` | `/init-dev` | 代码开发多 Agent 协作框架，含架构师先行、triage-route 路由、双节奏自我迭代、各司其职+专属技能、retro-optimizer 飞轮、devops 自审视 | architect / orchestrator / executor / reviewer / devops / retro-optimizer |
-| `init-loop-agents` | `/loop` | 通用多角色工作流执行引擎，解析 `debate-workflow.yaml` 后按拓扑顺序执行 | 角色由项目自定义 |
+| `init-dev-agents` | `/init-dev-agents` | 仅生成流程向 `AGENTS.md`（无多 Agent 集群） | — |
+| `init-multi-agents` | `/init-multi-agents` | 通用多 Agent：`AGENTS.md` + roles + workflows（产品/设计/研究） | coordinator / analyst / creator / evaluator |
+| `init-dev-multi-agents` | `/init-dev-multi-agents` | 代码开发多 Agent（6 角色 + triage / 飞轮等） | architect / orchestrator / executor / reviewer / devops / retro-optimizer |
+| `init-loop` | `/init-loop` | 生成 `automations.yaml`；选调度；tick 转交（平台叫醒可用 Cursor `/loop`） | — |
+| `init-roles` | `/init-roles` | 解析 workflow yaml、化身 `roles/*.md`；步骤内 skill 匹配 | 角色由项目自定义 |
 
-**三种初始化模式区别**：
+**命令 = skill 全称**：
 
-- `init-dev-agents`：只生成 `AGENTS.md` + 需求流程，不涉及多 Agent 集群
-- `init-harness-agents`：生成 `harness.yaml + roles/ + workflows/` 通用角色集群
-- `init-dev-harness-agents`：在通用 Harness 基础上加入代码开发专用角色（6 角色，含 retro-optimizer 飞轮）、triage-route 路由、双节奏自我迭代（小步快跑 + 大周期沉淀）、各司其职+专属技能、大框架到小要求层次传递（main_flow/tech_stack）、devops 启动脚本自审视、FAQ + 最佳实践双向沉淀
-- `init-loop-agents`：不绑定领域，只做通用工作流引擎，角色与流程由项目自定义
+| 命令 | 产出 |
+|------|------|
+| `/init-dev-agents` | 流程文档 `AGENTS.md` |
+| `/init-multi-agents` | 通用多 Agent（`AGENTS.md` + roles + workflows） |
+| `/init-dev-multi-agents` | 开发多 Agent（同上 + triage / 飞轮等） |
+| `/init-loop` | `automations.yaml`（见 `案例/loop/`） |
+| `/init-roles` | 跑 yaml 工作流（见 `案例/roles/`） |
 
 ### 二、设计 / 前端类（1 个）
 
@@ -55,33 +61,19 @@ skills/
 
 输出结构：计划概览 → 里程碑 → 任务分解（WBS）→ 关键路径 → 风险与应对 → 验收与发布清单。单任务工作量控制在 0.5~3 人天，DoD 必须可验证。
 
-### 四、元技能类（1 个）
+技能发现已并入 **init-roles**（工作流步骤内或用户问「有什么 skill」时触发）。
 
-| Skill | 用途 | 触发词 |
-|---|---|---|
-| `role-skills` | 帮助用户发现、查找和安装仓库中的 AI 技能 | "有没有能做 X 的技能"、"有哪些技能可以用" |
+## 案例
 
-按前端 / 后端 / 设计 / 产品 / 通用四类维护技能清单，支持关键词、语义、角色、组合四种匹配策略。
+详见 `案例/README.md`。
 
-## Patterns 范例
+### `案例/roles/` — Roles 案例（init-roles）
 
-### harness-engineering
+多角色辩论实例（**不是**自动化）：
 
-`patterns/harness-engineering/harness-agents.md` 是 Harness 模式总览，对比三种 Harness 模式：
-
-| 模式 | 命令 | Skill | 适用场景 |
-|---|---|---|---|
-| 通用 Harness | `/init` | `init-harness-agents` | 产品、设计、研究 |
-| 开发 Harness | `/init-dev` | `init-dev-harness-agents` | 代码开发 |
-| 辩论 Harness | `/loop` | `init-loop-agents` | 求真辨伪、方案辩论 |
-
-### loop-enginerring
-
-`patterns/loop-enginerring/` 提供一个完整的求真辨伪辩论工作流示例：
-
-- **工作流**：`agents/debate-workflow.yaml`（Collector → Challenger ⇄ Reasoner 循环 → Judge → Optimizer）
-- **规则**：`agents/RULES.md`（9 节，含角色能力同步、循环控制、结果保存、问询记录等）
-- **角色**：`agents/roles/`
+- **工作流**：`debate-workflow.yaml`（Collector → Challenger ⇄ Reasoner 循环 → Judge → Optimizer）
+- **规则**：`RULES.md`
+- **角色**：`roles/`
 
 | 角色 | 职责 |
 |---|---|
@@ -91,15 +83,21 @@ skills/
 | Judge | 裁判者：比较证据强度、分层结论 |
 | Optimizer | 优化者：沉淀方法论、同步角色能力 |
 
-工作流支持 `depends_on`（依赖）、`condition`（条件分支）、`loop`（循环 + 退出条件）、`output`（变量传递），输出保存到 `debates/{工作流名}-{日期}/`。
+### `案例/loop/` — Loop 自动化案例（init-loop）
 
-### dual-phase-engineering
+调度实例：`automations.yaml`（`schedule` + `bootstrap_prompt` + `execution_prompt`）。改间隔改 schedule；改 tick 正文改 execution_prompt；角色步骤见 `案例/roles/`。
 
-`patterns/dual-phase-engineering/` 提供一个完整的"前期瀑布 + 后期 Scrum + Martin Fowler 渐进式 + TDD + 小步快跑"双阶段融合开发工作流示例：
+### `案例/multi-agent/` — 多 Agent 约定
 
-- **工作流**：`agents/dual-phase-workflow.yaml`（瀑布 5 步 → 范围冻结门 → Scrum 4 步循环 → 大周期沉淀）
-- **规则**：`agents/RULES.md`（11 节，含角色动态创建、知识库自形成飞轮、阶段切换守门、依赖 skill 声明等）
-- **角色**：`agents/roles/`（含 `_template.md` 动态创建模板）
+入口 `AGENTS.md`，无 harness.yaml。Skill：`init-multi-agents` / `init-dev-multi-agents`。
+
+### `案例/dual-phase/` — 开发多 Agent 双阶段案例
+
+完整"前期瀑布 + 后期 Scrum + 渐进式 + TDD + 小步快跑"：
+
+- **工作流**：`agents/dual-phase-workflow.yaml`
+- **规则**：`agents/RULES.md`
+- **角色**：`agents/roles/`（含 `_template.md`）
 
 | 角色 | 隐喻 | 职责 |
 |---|---|---|
@@ -114,7 +112,7 @@ skills/
 
 ## 核心设计理念
 
-1. **Harness 是骨架，Skills 是肌肉**：Harness 只定义角色 + 工作流节点序列，节点上的具体执行步骤由对应 skill 提供；角色不重复发明已有步骤
+1. **AGENTS.md + roles/workflows 是骨架，Skills 是肌肉**：只定义角色与节点序列，具体步骤由 skill 提供；禁止再维护 harness.yaml
 2. **各司其职 + 专属技能**：每个角色有分内工作（必做）与分外工作（交回其他角色），不越权；每个角色有专属技能清单，优先调用 skill
 3. **大框架到小要求**：双阶段工作流通过 `main_flow`（主要业务流程，大框架）与 `tech_stack`（主要技术栈，小要求）inputs 实现层次传递
 4. **triage-route 路由**：orchestrator 先识别工作类型，再路由到匹配角色；无匹配则创建新角色/工作流
@@ -139,8 +137,9 @@ skills/
 
 ## 使用方式
 
-1. **新项目接入**：在项目根目录执行 `/init`（通用）或 `/init-dev`（开发），生成 `AGENTS.md` 与协作框架
-2. **运行工作流**：执行 `/loop` 按 `debate-workflow.yaml` 自动跑多角色流程
-3. **设计协作**：触发 `mastergo-magic-skill` 完成 MasterGo 设计稿与代码互转
-4. **任务排期**：触发 `task-plan-skill` 将 PRD 拆解为可执行的 WBS
-5. **发现技能**：询问"有哪些技能可以用"触发 `role-skills` 获取推荐
+1. **只要流程文档**：`/init-dev-agents`
+2. **通用多 Agent**：`/init-multi-agents`；**代码多 Agent**：`/init-dev-multi-agents`
+3. **接入定时**：`/init-loop` → 写好 `automations.yaml` 后，用 Automations 或 Cursor `/loop` 按间隔唤醒
+4. **跑一轮工作流**：`/init-roles`（对照 `案例/roles/` 或 `案例/dual-phase/`）
+5. **设计协作**：`mastergo-magic-skill`
+6. **任务排期**：`task-plan-skill`

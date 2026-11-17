@@ -1,99 +1,35 @@
-# Templates — init-dev-harness-agents 生成模板
+# Templates — init-dev-multi-agents 生成模板
 
 > 本文件为 SKILL.md Step 2/6/7/9/10 引用的大段模板集合。Claude 在执行对应 Step 时按需读取，变量 `{项目名}` / `{技术栈}` / `{main_flow}` / `{tech_stack}` 替换为实际值。
 
-## 一、harness.yaml 模板（Step 2）
+## 一、说明（无 harness.yaml）
 
-```yaml
-# {项目名} Harness 总配置
-# 由 init-dev-harness-agents 生成，已初始化后走合并增强（不覆盖）
-version: "1.0"
-project:
-  name: "{项目名}"
-  goal: "{项目目标一句话}"
-  tech_stack: "{技术栈}"
-  main_flow: "{主要业务流程类型}"
+**禁止**生成 `harness.yaml`。角色清单、capabilities、工作流索引全部写在根目录 **`AGENTS.md`**；详细人格在 `agents/roles/`，步骤在 `agents/workflows/{name}.yaml`（文件名与 AGENTS 工作流表一致）。
 
-agents:
-  - name: architect
-    emoji: "🏛️"
-    color: "#1E40AF"
-    capabilities: [architecture-design, module-split, interface-definition, tech-decision, risk-assessment, evolution-point-identification]
-    role_file: "agents/roles/architect.md"
-  - name: orchestrator
-    emoji: "🎖️"
-    color: "#DC2626"
-    capabilities: [task-decomposition, work-triage, context-management, agent-routing, backlog-management, phase-gatekeeping]
-    role_file: "agents/roles/orchestrator.md"
-  - name: executor
-    emoji: "⚔️"
-    color: "#EA580C"
-    capabilities: [code-generation, file-operation, command-execution, tdd-red-green-refactor, yagni-check]
-    role_file: "agents/roles/executor.md"
-  - name: reviewer
-    emoji: "🔍"
-    color: "#7C3AED"
-    capabilities: [code-review, security-scan, quality-check, dod-verification, tdd-coverage-check]
-    role_file: "agents/roles/reviewer.md"
-  - name: devops
-    emoji: "🚚"
-    color: "#0891B2"
-    capabilities: [start-stop-scripts, monitoring-setup, deployment, infra-automation, evolution-deployment, rollback-verification]
-    role_file: "agents/roles/devops.md"
-  - name: retro-optimizer
-    emoji: "📜"
-    color: "#8B5CF6"
-    capabilities: [sprint-retrospective, strangler-fig-evaluation, role-knowledge-sync, pattern-extraction, big-cycle-sink]
-    role_file: "agents/roles/retro-optimizer.md"
+Step 2：生成/合并 `agents/roles/` + `agents/workflows/`；同步把角色表与工作流表写入 `AGENTS.md`（见下一节模板）。
 
-workflows:
-  - name: standard-dev
-    file: "agents/workflows/standard-dev.yaml"
-    type: triage-route
-    steps: [triage, route, implement, review, fix, deploy, retro]
-  - name: architecture-first
-    file: "agents/workflows/architecture-first.yaml"
-    type: sequential
-    steps: [architect-design, orchestrator-decompose, executor-implement, reviewer-review]
-  - name: code-review
-    file: "agents/workflows/code-review.yaml"
-    type: review
-    steps: [requesting-code-review, receiving-code-review]
-  - name: prd-to-code
-    file: "agents/workflows/prd-to-code.yaml"
-    type: sequential
-    steps: [clarify, plan, implement, review, verify]
-  - name: debug-flow
-    file: "agents/workflows/debug-flow.yaml"
-    type: triage-route
-    steps: [triage, diagnose, fix, review]
-  - name: devops-ops
-    file: "agents/workflows/devops-ops.yaml"
-    type: sequential
-    steps: [create-scripts, setup-monitoring]
-  - name: dual-phase-dev
-    file: "agents/workflows/dual-phase-dev.yaml"
-    type: condition+loop
-    enabled: false                      # 大决策项，默认不启用（重型工作流）
-    ref: "patterns/dual-phase-engineering/agents/dual-phase-workflow.yaml"
-    fallback: inline                    # ref 找不到时 orchestrator 自动内联标准步骤
-    steps: [wf_scope, wf_milestone, wf_wbs, wf_risk, wf_freeze, sprint_plan, sprint_implement, sprint_review, sprint_devops, sprint_retro, sprint_loop, big_cycle_sink]
-
-# 命名一致性约束：workflows[].name 必须与 agents/workflows/{name}.yaml 文件名严格一致
-```
-
-## 二、AGENTS.md 模板（Step 6）
+## 二、AGENTS.md 模板（Step 2/6）
 
 ```markdown
-# {项目名} — Harness Engineering 入口
+# {项目名} — Multi-Agent 入口
 
 ## 项目定位
 - 项目目标：{项目目标一句话}
 - 技术栈：{技术栈}
 - 主要业务流程：{main_flow}
 
+## Agent 角色（6）
+
+| 角色 | 文件 | capabilities |
+|---|---|---|
+| architect | agents/roles/architect.md | architecture-design, module-split, interface-definition, tech-decision, risk-assessment, evolution-point-identification |
+| orchestrator | agents/roles/orchestrator.md | task-decomposition, work-triage, context-management, agent-routing, backlog-management, phase-gatekeeping |
+| executor | agents/roles/executor.md | code-generation, file-operation, command-execution, tdd-red-green-refactor, yagni-check |
+| reviewer | agents/roles/reviewer.md | code-review, security-scan, quality-check, dod-verification, tdd-coverage-check |
+| devops | agents/roles/devops.md | start-stop-scripts, monitoring-setup, deployment, infra-automation, evolution-deployment, rollback-verification |
+| retro-optimizer | agents/roles/retro-optimizer.md | sprint-retrospective, strangler-fig-evaluation, role-knowledge-sync, pattern-extraction, big-cycle-sink |
+
 ## Agent 架构拓扑
-6 角色，详见 `agents/harness.yaml`：
 
 | 角色 | 隐喻 | 核心职责 |
 |---|---|---|
@@ -104,12 +40,20 @@ workflows:
 | devops 🚚 | 后勤辎重 | 演进式部署、监控、启停脚本自审视 |
 | retro-optimizer 📜 | 军师史官 | Sprint 回顾、strangler fig 评估、角色武器库同步（飞轮） |
 
-## 协作流程
-- 日常开发：`standard-dev` 工作流（triage → route → implement → review → fix → deploy → retro）
-- 架构优先：`architecture-first` 工作流
-- 代码审查：`code-review` 工作流
-- 调试：`debug-flow` 工作流
-- 双阶段融合开发（条件启用）：`dual-phase-dev` 工作流
+## 协作流程（工作流表）
+
+| 工作流 | 文件 | 类型 |
+|---|---|---|
+| standard-dev | agents/workflows/standard-dev.yaml | triage-route |
+| architecture-first | agents/workflows/architecture-first.yaml | sequential |
+| code-review | agents/workflows/code-review.yaml | review |
+| prd-to-code | agents/workflows/prd-to-code.yaml | sequential |
+| debug-flow | agents/workflows/debug-flow.yaml | triage-route |
+| devops-ops | agents/workflows/devops-ops.yaml | sequential |
+| dual-phase-dev | agents/workflows/dual-phase-dev.yaml | condition+loop（默认关闭） |
+
+- 日常：`standard-dev`（triage → route → implement → review → fix → deploy → retro）
+- 命名约束：表中名称必须与 `agents/workflows/{name}.yaml` 文件名一致
 
 ## 治理规则
 - 大决策（用户）：项目目标 / 技术栈 / dual-phase-dev 启停 / Agent 范围 / 大周期 N / 通信超时
@@ -123,7 +67,7 @@ workflows:
 
 ## 自我迭代机制
 - 小步快跑：每次交互 collect → analyze → sink → iterate（角色自决，最小改动）
-- 大周期沉淀：每 N={N} 轮或 `/harness-evolve`（orchestrator 牵头，模式固化、角色定义升级）
+- 大周期沉淀：每 N={N} 轮或 `/agents-evolve`（orchestrator 牵头，模式固化、角色定义升级）
 - 详见 `agents/evolution/evolution.yaml`
 
 ## 协同进度
@@ -133,7 +77,7 @@ workflows:
 - 经验总结：`agents/sync/experience-summary.md`
 
 ## 交互记录
-用户询问与变更归档：`docs/interaction-changes/`（每次 Harness 配置调整同步追加）
+用户询问与变更归档：`docs/interaction-changes/`（每次多 Agent 配置调整同步追加）
 
 ## Skill 依赖表
 | Skill | 必需/可选 | 用途 |
@@ -230,7 +174,7 @@ iteration:
     flow: [collect, analyze, sink, iterate]
     outputs: [faq-entry, best-practice-entry, node-skill-tweak]
   big_cycle:
-    trigger: "every-n-interactions | /harness-evolve"
+    trigger: "every-n-interactions | /agents-evolve"
     n: 10                                # 大决策项，默认 10
     scope: "汇总小步快跑期间所有沉淀"
     change_granularity: "heavy"
@@ -287,7 +231,7 @@ feedback_loop:
     pattern_fixation: "被引用 ≥3 次无调整 → 固化为可复用模式"
 
 merge_policy:
-  harness_yaml: "diff merge（保留已有 agents/workflows，追加新增）"
+  agents_md: "diff merge（保留已有角色/工作流表，追加新增；禁止再写 harness.yaml）"
   roles: "append capabilities（保留已有武器库，追加新种子）"
   workflows: "append or update（按 name 匹配，存在则更新 steps，不存在则追加）"
   faq: "append entries（按日期+序号追加，不覆盖）"

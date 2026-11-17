@@ -8,7 +8,7 @@
 
 - **角色文件即知识库载体**：每个角色文件的"方法论武器库"段落即其知识库
 - **种子条目 + 待积累占位**：初始只含 2-3 条最核心原则，非完整内容
-- **retro-optimizer 飞轮**：每个 Sprint 回顾后同步积累各角色武器库（借鉴 `patterns/loop-enginerring/agents/roles/optimizer.md` 的角色能力同步检查清单）
+- **retro-optimizer 飞轮**：每个 Sprint 回顾后同步积累各角色武器库（借鉴 `案例/roles/roles/optimizer.md`）
 - **动态创建**：orchestrator triage 后无匹配角色时，按 `_template.md` 创建新角色文件并初始化武器库骨架
 
 ## 五条方法论融合映射
@@ -24,7 +24,7 @@
 ## 三层解耦结构
 
 ```
-patterns/dual-phase-engineering/
+案例/dual-phase/
 └── agents/
     ├── RULES.md                       # 执行规则（契约 + 动态创建 + 知识库自形成）
     ├── dual-phase-workflow.yaml       # 工作流定义（瀑布5步 + 阶段切换 + Scrum4步循环 + 大周期沉淀）
@@ -132,23 +132,24 @@ devops 不等 orchestrator 指令，主动评估：
 
 ## 与其他范例对比
 
-| 维度 | harness-engineering | loop-enginerring | dual-phase-engineering |
+| 维度 | 案例/multi-agent | 案例/roles | 案例/dual-phase |
 |---|---|---|---|
-| 定位 | 模式总览（说明书式） | 求真辨伪完整示例 | 双阶段融合开发完整示例 |
-| 方法论 | 多 Agent 协作骨架 | 求真辨伪辩论 | 瀑布+Scrum+渐进式+TDD+小步快跑 |
-| 角色 | 引用 init 产物 | 5 角色（collector/challenger/reasoner/judge/optimizer） | 6 角色（含 retro-optimizer 飞轮） |
-| 工作流 | 模板片段 | 7 步辩论 + loop 循环 | 12 步双阶段 + loop 循环 + condition 守门 |
-| 知识库机制 | 无 | optimizer 飞轮同步角色武器库 | retro-optimizer 飞轮 + 动态创建角色 |
-| 执行方式 | 引用 init 生成 | `/loop` 引擎执行 | `/loop` 引擎执行 |
+| 定位 | 多 Agent 约定说明 | Roles 辩论案例 | 双阶段开发多 Agent 案例 |
+| 方法论 | AGENTS.md + roles + workflows | 求真辨伪辩论 | 瀑布+Scrum+渐进式+TDD+小步快跑 |
+| 角色 | 通用 4 / 开发 6（见 init-*-multi-agents） | 5 角色（collector/challenger/reasoner/judge/optimizer） | 6 角色（含 retro-optimizer 飞轮） |
+| 工作流 | `agents/workflows/` | `debate-workflow.yaml` + 步骤内 loop | 12 步双阶段 + loop + condition 守门 |
+| 知识库机制 | 按多 Agent skill | optimizer 飞轮同步角色武器库 | retro-optimizer 飞轮 + 动态创建角色 |
+| 执行方式 | `init-multi-agents` / `init-dev-multi-agents` | 调度 `init-loop` → 执行 `init-roles` | 同左（workflow 换成本范例 yaml）或纳入开发多 Agent |
 
 ## 执行方式
 
-将本范例的 `agents/` 复制到项目根目录，触发 `/loop`：
+将本范例的 `agents/` 复制到项目根目录；需要定时则用 **init-loop** 生成 `automations.yaml`，每 tick 由 **init-roles** 跑 workflow：
 
 ```bash
-cp -r patterns/dual-phase-engineering/agents /path/to/your-project/
+cp -r 案例/dual-phase/agents /path/to/your-project/
 cd /path/to/your-project
-# 触发 /loop，引擎读取 agents/dual-phase-workflow.yaml 执行
+# init-loop：生成 automations.yaml（execution_prompt → init-roles + dual-phase-workflow.yaml）
+# 或手动：加载 init-roles，读取 agents/dual-phase-workflow.yaml 执行一整轮
 ```
 
 输出保存到 `iterations/{工作流名}-{日期}/`。
@@ -170,6 +171,6 @@ cd /path/to/your-project
 
 ## 后续演进
 
-- **dogfooding**：后续可为本仓库自身初始化 Harness，以 dual-phase-engineering 范例运行（本次不在范围）
+- **dogfooding**：后续可为本仓库自身初始化多 Agent，以 `案例/dual-phase` 运行（本次不在范围）
 - **skill 补建**：6 个外部 skill 可按需补建为完整 SKILL.md
 - **工作流扩展**：通过 orchestrator triage-route 动态创建新角色与工作流节点
