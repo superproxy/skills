@@ -1,0 +1,270 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# 看板驱动开发循环（kanban-driven development loop）
+#
+# schema 与 debate-workflow.yaml（案例/roles/）逐字段一致，可被 init-loop / init-roles 引擎直接解析。
+# 需求来源：init-dev-multi-agents 约定 —— progress.yaml 全局进度看板 + sync/ 交接与结构化日志：
+#   ① 进度看板可视化：render_board 步骤 → kanban.html（列泳道/阻塞高亮/里程碑进度条）
+#   ② 交接记录自动化：handoff 步骤 → agents/sync/handoffs/（summary/decisions/artifacts 从上下文提取）
+#   ③ 同步日志结构化：board_update 步骤 → sync-log.md（时间/角色/操作类型/工作流ID/详情）
+#
+# 三条铁律：
+#   1. 看板文件即真相源：所有卡状态变更只能通过本工作流写回 {{board_path}}，
+#      禁止口头同步或私改看板（P0③ 结构化日志精神：可查询、可统计、可回放）。
+#   2. WIP 限制防过载：in_progress 列卡数不得超过 {{max_wip}}，已满则本轮不拉新卡。
+#   3. blocked 卡必须带 reason：进入 blocked 必须写明阻塞原因与解除条件，
+#      无 reason 的搬卡视为非法变更，由 planner 仲裁纠正。
+#
+# 循环终止：本轮「无卡可取」即收轮（涵盖「本轮无新卡」与「全部 done」；
+# WIP 已满同样收轮，避免空转）。总轮数上限 20。
+#
+# 注（引擎待支持）：角色目录经 agents_dir 指向 agents/roles-kanban/；若执行引擎按
+# 约定固定读取 agents/roles/，请先将本目录三个角色文件复制/软链到 agents/roles/。
+# ─────────────────────────────────────────────────────────────────────────────
+
+name: "看板驱动：开发循环工作流"
+description: "扫板 → 选卡（优先级+依赖+WIP 仲裁）→ 拉卡实施 → 交接记录 → DoD 审查（不过打回≤2 轮）→ 搬卡+写结构化日志 → 渲染看板 → 循环至无卡可取"
+
+agents_dir: "agents/roles-kanban"
+
+# 输出路径
+output:
+  handoff_dir: "agents/sync/handoffs"    # 交接记录目录（对应 todolist P0②）
+  sync_log: "agents/sync/sync-log.md"    # 结构化同步日志（对应 todolist P0③）
+  board_html: "agents/sync/kanban.html"  # 进度看板渲染产物（对应 todolist P0①）
+
+llm:
+  provider: deepseek
+  model: deepseek-chat
+
+concurrency: 1
+
+inputs:
+  - name: board_path
+    description: "看板文件路径（看板唯一真相源，列：backlog/todo/in_progress/review/done/blocked）"
+    required: false
+    default: "agents/sync/progress.yaml"
+  - name: max_wip
+    description: "in_progress 列最大并行卡数（WIP 限制，防过载）"
+    required: false
+    default: "3"
+
+steps:
+  # ── 第 1 步：看板治理者扫板（只读） ──
+  - id: board_scan
+    role: "planner"
+    name: "看板治理者·扫板"
+    emoji: "📋"
+    task: |
+      读取看板文件 {{board_path}}，做本轮开板扫描：
+
+      ## 你的任务
+      1. 解析六列（backlog/todo/in_progress/review/done/blocked）现有卡片：id、标题、priority、依赖、阻塞原因
+      2. 统计 in_progress 卡数并与 WIP 上限 {{max_wip}} 比较
+      3. 合规检查：blocked 列每张卡是否都带 reason 与解除条件，缺失的标记为非法状态
+      4. 里程碑进度：统计 done 占比，标注当前里程碑剩余量
+
+      ## 输出要求
+      ### 扫板报告
+      - 六列卡片清单（id/标题/priority/依赖）
+      - WIP 状态：in_progress N/{{max_wip}}
+      - 阻塞合规：每张 blocked 卡的 reason（缺失则标 ⚠️ 非法）
+      - 里程碑进度：done X / 总 Y（Z%）
+      - 本轮可拉卡范围：backlog/todo 中依赖已满足的卡列表
+      - 若 backlog/todo 均无待办卡或全部 done：明确写「无新卡」
+
+      要求：只读不改。扫板阶段禁止搬卡，发现问题记录进报告，留给后续步骤仲裁处理。
+    output: board_scan_report
+
+  # ── 第 2 步：看板治理者选卡（priority + 依赖 + WIP 仲裁） ──
+  - id: pick_next
+    role: "planner"
+    name: "看板治理者·选卡"
+    emoji: "🎯"
+    task: |
+      基于扫板报告，为本轮选出至多一张待执行卡：
+
+      ## 扫板报告
+      {{board_scan_report}}
+
+      ## 你的任务
+      1. 排序选卡：priority 高者优先 → 依赖先行（被依赖卡未 done 的卡不选）→ 同级取最早入列的卡
+      2. WIP 仲裁：in_progress 已达 {{max_wip}} 则本轮不拉新卡（背压，宁可收轮不超载）
+      3. 阻塞仲裁：blocked 卡一律不选；扫板发现的非法状态（blocked 缺 reason 等）在本步裁决纠正
+      4. 选中后给出该卡的关键信息：id、标题、priority、DoD（验收标准）、依赖关系
+
+      ## 输出要求
+      - 选卡结果首行必须是「PICK: <卡id> <标题>」或「无卡可取」
+      - 无卡可取时必须写明原因：无新卡 / WIP 已满（N/{{max_wip}}）/ 依赖未满足
+      - 选中卡的完整任务卡：目标、范围、DoD 验收标准（逐条可验证）、注意事项
+
+      要求：一次只拉一张卡。DoD 不明确的卡先补全验收标准再拉，禁止带病开工。
+    output: pick_report
+    depends_on: [board_scan]
+
+  # ── 第 3 步：看板执行者拉卡开工 ──
+  - id: implement
+    role: "executor"
+    name: "看板执行者·实施"
+    emoji: "⚙️"
+    task: |
+      按任务卡开工。若是打回后的返工轮，逐条对照审查报告修复，不扩大范围。
+
+      ## 任务卡
+      {{pick_report}}
+
+      ## 审查报告（返工轮才有内容；首轮为空）
+      {{review_report}}
+
+      ## 你的任务
+      1. 卡即契约：只做卡上定义的范围与 DoD，顺手改无关内容=越界
+      2. 执行并产出交付物：代码/文档/配置等，落到卡指定的位置
+      3. 自检：逐条核对 DoD，未达标项如实记录，不隐瞒
+
+      ## 输出要求
+      ### 实施报告
+      - 交付物清单（文件路径/位置，可指认）
+      - DoD 逐条自检结果（达标/未达标+说明）
+      - 关键决策与取舍（写入交接记录的素材）
+
+      要求：返工轮只修复 REJECT 列出的修复项，禁止夹带重构或顺手改无关内容。
+    output: implement_report
+    depends_on: [pick_next]
+    condition: "{{pick_report}} contains PICK:"
+
+  # ── 第 4 步：看板执行者写交接记录（P0② 交接自动化） ──
+  - id: handoff
+    role: "executor"
+    name: "看板执行者·交接"
+    emoji: "🤝"
+    task: |
+      为本轮产出自动生成交接记录，写入 {{handoff_dir}}/<卡id>-<日期>.md：
+
+      ## 任务卡
+      {{pick_report}}
+
+      ## 实施报告
+      {{implement_report}}
+
+      ## 你的任务
+      交接内容从上下文自动提取，不要求接收方重新翻找：
+      - summary：本轮做了什么（2-5 句）
+      - decisions：关键决策与理由
+      - artifacts：交付物路径清单
+      - open_risks：未决风险与建议
+      - receiver：下一站角色（reviewer；打回轮则为 reviewer→executor）
+
+      ## 输出要求
+      输出交接记录全文（同时写入文件），首行标注卡 id 与交接方向。
+
+      要求：零手动——所有字段从本轮上下文提取，不虚构未发生的内容。
+    output: handoff_report
+    depends_on: [implement]
+    condition: "{{pick_report}} contains PICK:"
+
+  # ── 第 5 步：看板守门员 DoD 审查（不过打回，≤2 轮） ──
+  - id: do_review
+    role: "reviewer"
+    name: "看板守门员·审查"
+    emoji: "🛡️"
+    task: |
+      对照任务卡 DoD 审查本轮交付：
+
+      ## 任务卡与 DoD
+      {{pick_report}}
+
+      ## 实施报告
+      {{implement_report}}
+
+      ## 交接记录
+      {{handoff_report}}
+
+      ## 上一轮审查报告（返工轮才有内容；首轮为空）
+      {{review_report}}
+
+      ## 你的任务
+      1. 交付物存在性：报告里的文件/产物是否真实可指认
+      2. DoD 逐条核对：每条验收标准给 通过/不通过+依据（打回理由必须引用 DoD 原文条目）
+      3. 交接完整性：summary/decisions/artifacts/open_risks 齐全且与事实一致
+      4. 范围检查：是否越界改动（越界部分单独指出，不计入 DoD 失败）
+
+      ## 输出要求
+      判定结论首行必须是：
+      - 全部通过：「REVIEW: PASS」
+      - 存在不通过：「REVIEW: REJECT」+ 不通过项清单 + 每项的可执行修复项
+      - 打回满 2 轮仍不通过：停止打回，输出「REVIEW: REJECT（已达打回上限，建议转 blocked）」+ 未决问题清单
+
+      要求：DoD 是唯一判据，卡上没写的标准不打回；打回必须带可执行修复项；返工轮要核对上一轮修复项是否真正闭环。
+    output: review_report
+    depends_on: [handoff]
+    condition: "{{pick_report}} contains PICK:"
+    loop:
+      back_to: implement
+      max_iterations: 2
+      exit_condition: "{{review_report}} contains REVIEW: PASS"
+
+  # ── 第 6 步：看板治理者搬卡 + 写结构化日志（P0③） ──
+  - id: board_update
+    role: "planner"
+    name: "看板治理者·搬卡"
+    emoji: "🗂️"
+    task: |
+      将本轮结果写回看板 {{board_path}} 并追加结构化同步日志：
+
+      ## 选卡结果
+      {{pick_report}}
+
+      ## 审查报告
+      {{review_report}}
+
+      ## 你的任务（分支处理）
+      1. 本轮无卡（选卡结果含「无卡可取」）：不搬卡，仅写一条 scan_empty 日志
+      2. REVIEW: PASS → 卡移入 done 列，登记完成时间与交付物路径
+      3. REVIEW: REJECT 且已达打回上限 → 卡移入 blocked 列，reason=「2 轮打回未过：<未决问题>」，写明解除条件（修复项清单）
+      4. 返工轮通过 → 正常移入 done，并在日志中记录打回次数
+
+      ## 结构化 sync-log 条目（追加到 {{sync_log}}，P0③）
+      每条一行 JSON：
+      {"time":"<ISO时间>","role":"<角色>","op":"<move|review|scan_empty>","workflow":"kanban-workflow","card":"<卡id>","detail":"<一句话详情>"}
+
+      ## 输出要求
+      ### 搬卡报告
+      - 卡 id：<卡id> 从 <列> → <列>（原因）
+      - sync-log 已追加条数
+      - 看板最新 WIP 状态
+
+      要求：只允许本步写看板。搬卡必须符合列状态机（见角色文件），done 卡必须能指认交付物。
+    output: board_update_report
+    depends_on: [do_review]
+
+  # ── 第 7 步：渲染进度看板（P0①）→ 循环回扫板 ──
+  - id: render_board
+    role: "planner"
+    name: "看板治理者·渲染看板"
+    emoji: "🖥️"
+    task: |
+      将最新看板渲染为可视化 HTML，写入 {{board_html}}：
+
+      ## 看板文件
+      {{board_path}}
+
+      ## 本轮搬卡报告
+      {{board_update_report}}
+
+      ## 你的任务
+      1. 列泳道：backlog/todo/in_progress/review/done/blocked 六列，每列显示卡数与卡片（id/标题/priority）
+      2. 阻塞高亮：blocked 卡红色标记 + reason 提示（P0① 告警要求）
+      3. 里程碑进度条：done/总数 进度条 + 当前里程碑名称与剩余量
+      4. WIP 指示：in_progress N/{{max_wip}}，接近上限黄色、达上限红色
+      5. 页面顶部标注生成时间与数据来源（{{board_path}}，真相源）
+
+      ## 输出要求
+      - 单文件 HTML（内联 CSS，无外部依赖），浏览器直接打开
+      - ### 渲染报告：输出文件路径、各列卡数、里程碑百分比
+
+      要求：打开看板即可一目了然所有工作状态（P0① 验收标准）。看板只读渲染，渲染不改卡。
+    output: render_report
+    depends_on: [board_update]
+    loop:
+      back_to: board_scan
+      max_iterations: 20
+      exit_condition: "{{pick_report}} contains 无卡可取"

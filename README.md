@@ -16,6 +16,7 @@ skills/
 └── 案例/                         # 可抄到项目的完整实例
     ├── roles/                    # Roles 案例（辩论 workflow + 五角色）
     ├── loop/                     # Loop 自动化案例（automations.yaml）
+    ├── kanban/                   # 看板驱动开发循环案例（workflow + 三角色）
     ├── dual-phase/               # 开发多 Agent 双阶段案例
     └── multi-agent/              # 多 Agent 初始化约定说明
 ```
@@ -87,6 +88,10 @@ skills/
 
 调度实例：`automations.yaml`（`schedule` + `bootstrap_prompt` + `execution_prompt`）。改间隔改 schedule；改 tick 正文改 execution_prompt；角色步骤见 `案例/roles/`。
 
+### `案例/kanban/` — 看板驱动开发循环案例（init-loop / init-roles）
+
+看板工作流实例：`agents/kanban-workflow.yaml` + 角色 `agents/roles-kanban/`（planner / executor / reviewer）。步骤链：扫板选卡 → 拉卡实施 → 交接记录 → DoD 审查（不过打回≤2 轮）→ 搬卡写结构化 sync-log → 渲染 `kanban.html` 进度看板（列泳道/阻塞高亮/里程碑进度条），循环至本轮无卡可取。看板文件 `progress.yaml` 即真相源，对应 `init-dev-multi-agents` 的 progress 看板 + `sync/` 交接与日志约定（WIP 限制防过载；blocked 卡必须带 reason）。
+
 ### `案例/multi-agent/` — 多 Agent 约定
 
 入口 `AGENTS.md`，无 harness.yaml。Skill：`init-multi-agents` / `init-dev-multi-agents`。
@@ -109,6 +114,8 @@ skills/
 | Retro-Optimizer | 大将军军师史官 | Sprint 回顾、strangler fig 评估、角色武器库同步（飞轮核心） |
 
 工作流用 `condition`（`freeze_gate` 含 `GATE_OPEN`）表达瀑布→Scrum 阶段切换，用 `loop`（`back_to: sprint_plan`，退出条件 `backlog_completed`）表达 Scrum 迭代循环，输出保存到 `iterations/{工作流名}-{日期}/`。核心特色是**角色动态创建 + 知识库自形成**：角色文件武器库初始为种子条目，通过 retro-optimizer 飞轮在每个 Sprint 回顾后动态积累。
+
+同一目录下另提供**看板驱动开发循环**示例 `agents/kanban-workflow.yaml`（角色在 `agents/roles-kanban/`）：planner 扫板选卡 → executor 拉卡实施并写交接记录 → reviewer DoD 审查（不通过打回重做，≤2 轮）→ planner 搬卡并写结构化 sync-log → 渲染 `kanban.html` 进度看板（列泳道/阻塞高亮/里程碑进度条），循环直至本轮无卡可取。看板文件 `progress.yaml` 即真相源，对应 `init-dev-harness-agents/todolist.md` 的 P0①进度看板可视化、P0②交接记录自动化、P0③同步日志结构化。详见 `patterns/loop-enginerring/README.md`。
 
 ## 核心设计理念
 

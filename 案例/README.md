@@ -6,6 +6,7 @@
 |------|------|------------|------|
 | **Roles** | `roles/` | `/init-roles` | 多角色辩论：workflow + roles + RULES |
 | **Loop（自动化）** | `loop/` | `/init-loop` | `automations.yaml` 调度真相源示例 |
+| **Kanban** | `kanban/` | `/init-loop` · `/init-roles` | 看板驱动开发循环：workflow + 三角色（扫板→实施→审查→搬卡→渲染） |
 | **Dual-phase** | `dual-phase/` | `/init-dev-multi-agents` | 开发多 Agent：双阶段工作流 + 6 角色 |
 | **Multi-agent 总览** | `multi-agent/` | `/init-multi-agents` · `/init-dev-multi-agents` | 多 Agent 初始化约定说明 |
 
